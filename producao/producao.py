@@ -180,7 +180,7 @@ def passo(pasta, it, feito):
             muda(pasta, "montar"); return True
         horas = (datetime.now() - datetime.strptime(it["desde"], "%Y-%m-%d %H:%M")).total_seconds() / 3600
         if horas > TETO_AVATAR_H:                         # ID errado, rascunho não enviado ou HeyGen travado
-            para(pasta, f"o HeyGen não entregou o avatar em {TETO_AVATAR_H} h (conferir o título RTEX-{p.name} em Projetos no estúdio)")
+            para(pasta, f"o HeyGen não entregou o avatar em {TETO_AVATAR_H} h (conferir o título RTEX-<pasta> em Projetos no estúdio)")
         return False
     if st == "montar":
         if feito.get("montar"):

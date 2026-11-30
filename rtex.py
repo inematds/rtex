@@ -484,6 +484,12 @@ def cmd_critico(pasta):
     log("crítico aprovou")
 
 
+def titulo_heygen(p):
+    """Título do projeto no estúdio. Edição em output/<slug>/rtex dava "RTEX-rtex" para todas e o estúdio abria um vídeo
+    antigo homônimo como se fosse rascunho (30/11/2026): nesse caso usa o nome da pasta de cima."""
+    return f"RTEX-{p.parent.name if p.name == 'rtex' else p.name}"
+
+
 def avatar_enviar(pasta):
     p, r = roteiro(pasta); av = p / "avatar"; av.mkdir(exist_ok=True)
     if (av / "avatar.mp4").exists() or (av / "video_id.txt").exists():
@@ -494,7 +500,7 @@ def avatar_enviar(pasta):
     falas(p, r)
     (av / "fala.txt").write_text(" ".join(b["fala"].strip() for b in r["blocos"]) + "\n")
     with open(av / "studio.log", "w") as lg:
-        subprocess.run(["node", "heygen-studio.mjs", "--titulo", f"RTEX-{p.name}", "--fala-arquivo", av / "fala.txt",
+        subprocess.run(["node", "heygen-studio.mjs", "--titulo", titulo_heygen(p), "--fala-arquivo", av / "fala.txt",
                         "--perfil", PERFIL, "--template", TEMPLATE_HEYGEN], cwd=HEYGEN_DIR, env=dict(os.environ, DISPLAY=TELA),
                        stdout=lg, stderr=subprocess.STDOUT, timeout=12000)
     s = (av / "studio.log").read_text()
