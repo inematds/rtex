@@ -43,7 +43,8 @@ etapas:
     tipo: assinatura
     motor: claude
     modelo: claude-opus-5-5
-    esforco: low
+    esforco: medium
+    claude_dir: ~/.claude-inematds   # Nei 01/12/2026: crítico na conta inematds (Codex sem créditos; Fable pede créditos extras nessa conta, Opus até decidir)
     capacidade: texto
     timeout: 900
     max_tokens: 12000

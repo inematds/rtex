@@ -67,7 +67,7 @@ def _db():
 def pool(c):
     """Identidade da cota: motor + perfil de login (perfis Codex diferentes podem ser usuários diferentes)."""
     if c['motor'] == 'claude':
-        return 'claude:' + str(Path(os.environ.get('CLAUDE_CONFIG_DIR', Path.home()/'.claude')).expanduser())
+        return 'claude:' + str(Path(c.get('claude_dir') or os.environ.get('CLAUDE_CONFIG_DIR', Path.home()/'.claude')).expanduser())
     home = c.get('codex_home') or os.environ.get('CODEX_HOME', Path.home()/'.codex')
     return 'codex:' + str(Path(home).expanduser().resolve())
 
@@ -236,6 +236,9 @@ def ambiente(c=None):
             env.pop(k, None)
     if c and c.get('motor') == 'codex' and c.get('codex_home'):
         env['CODEX_HOME'] = str(Path(c['codex_home']).expanduser().resolve())
+    # Nei 01/12/2026: etapa Claude pode fixar a conta (ex.: claude_dir: ~/.claude-inematds para o crítico no Fable).
+    if c and c.get('motor') == 'claude' and c.get('claude_dir'):
+        env['CLAUDE_CONFIG_DIR'] = str(Path(c['claude_dir']).expanduser().resolve())
     env['PATH'] = str(Path.home()/'.npm-global/bin') + ':' + str(Path.home()/'.local/bin') + ':' + env.get('PATH', '')
     return env
 

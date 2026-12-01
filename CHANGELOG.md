@@ -1,3 +1,7 @@
+## 1.14.2 — 01/12/2026
+
+D33 (Nei, 01/12/2026: manchete "RACHADURA…" "não diz nada"; "isso não vende para ninguém"). O crítico lê o banco de chamadas e a Regra da manchete (produto/ator com nome + o que faz com você, leigo em 1 s, sem metáfora) e roda no Claude Opus 5.5 medium da conta inematds (`claude_dir` no `producao/ia.yaml`, novo no `ia_motor.py`), em vez do Opus low da conta padrão. O Codex ficou sem créditos; o Fable pede créditos extras nessa conta. Teste no rachadura: gancho 5, pede tirar "RACHADURA" (o Opus low tinha dado 7,7).
+
 ## 1.13.2 — 27/11/2026
 
 D32 (D20 revista, Nei 27/11/2026: "como as pessoas já sabem do assunto, não é a dor que move, e sim o desejo, a provocação, a perda… 'para de perder tokens'"). Ganchos novos `fim_da_perda` e `autoridade` (este com fonte na tese). Quando o público já vive o assunto (`gancho.publico_ja_sabe: sim`, ou o canal de `publicar.fila`: lives1/4/7), `acusacao`/`perda` só passam com `gancho.por_que_dor`; com avatar já gravado, só avisa. O crítico cobra a dor pelo outro lado. Regra: `inema-design/regras/chamada.md` §2f.
