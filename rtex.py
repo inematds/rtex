@@ -29,7 +29,7 @@ R = Path(__file__).resolve().parent
 sys.path.insert(0, str(R))
 from rtex import cena as CENA, pecas, retempo as RT, ritmo as RITMO  # noqa: E402
 
-VERSAO = "1.13.2"   # 1.13.2 = D32: ganchos fim_da_perda e autoridade; quem já sabe do assunto não ouve a dor descrita (27/11/2026); 1.12.2 = tela.gigante: palavra da capa em tamanho bem grande (Nei 25/11/2026); 1.11.2 = D29: corte próprio do crítico, aprovado fica aprovado, teto de 3 rodadas com saída marcada;1.9.2 = D26 fluência: ritmo sem esticar nem congelar, rosto sai após a última palavra (fecho da marca no terço de baixo), crítico com fala de gente + explicação concreta (17/11/2026); 1.8.2 = nunca calmo D25: abertura morna reprova, posicao do Nei, teste do leigo na capa e no crítico (17/11/2026); 1.7.2 = cena da capa em 36–58%, acima da legenda (17/11/2026); 1.7.1 = capa chocante do Codex no quadro 0, com prova e trava no render (17/11/2026); 1.6.1 = crítico pelo ia.yaml + trava de cota (17/11/2026); 1.4.0 = retenção: gancho.referencias + CTA de pertencimento (avisos) + loop do fim no crítico (13/11/2026); 1.3.0 = chamada D20: ganchos promessa/acusacao + crítico com teste dos 15 s (12/11/2026)
+VERSAO = "1.14.3"   # 1.14.3 = cota diária do estúdio HeyGen: robô sai com código 5 e trava os próximos envios até o vigia liberar, 20/12; 1.13.2 = D32: ganchos fim_da_perda e autoridade; quem já sabe do assunto não ouve a dor descrita (27/11/2026); 1.12.2 = tela.gigante: palavra da capa em tamanho bem grande (Nei 25/11/2026); 1.11.2 = D29: corte próprio do crítico, aprovado fica aprovado, teto de 3 rodadas com saída marcada;1.9.2 = D26 fluência: ritmo sem esticar nem congelar, rosto sai após a última palavra (fecho da marca no terço de baixo), crítico com fala de gente + explicação concreta (17/11/2026); 1.8.2 = nunca calmo D25: abertura morna reprova, posicao do Nei, teste do leigo na capa e no crítico (17/11/2026); 1.7.2 = cena da capa em 36–58%, acima da legenda (17/11/2026); 1.7.1 = capa chocante do Codex no quadro 0, com prova e trava no render (17/11/2026); 1.6.1 = crítico pelo ia.yaml + trava de cota (17/11/2026); 1.4.0 = retenção: gancho.referencias + CTA de pertencimento (avisos) + loop do fim no crítico (13/11/2026); 1.3.0 = chamada D20: ganchos promessa/acusacao + crítico com teste dos 15 s (12/11/2026)
 PERFIL = Path(os.environ.get("RTEX_HEYGEN_PERFIL", Path.home() / ".cache/inemaccbot/perfil-heygen"))   # perfil compartilhado (tem trava própria)
 TEMPLATE_HEYGEN = os.environ.get("RTEX_HEYGEN_TEMPLATE", "TEMPLATE-AVATAR16")
 HEYGEN_DIR = R / "heygen"
@@ -504,6 +504,8 @@ def avatar_enviar(pasta):
                         "--perfil", PERFIL, "--template", TEMPLATE_HEYGEN], cwd=HEYGEN_DIR, env=dict(os.environ, DISPLAY=TELA),
                        stdout=lg, stderr=subprocess.STDOUT, timeout=12000)
     s = (av / "studio.log").read_text()
+    if "COTA_DIARIA" in s:  # código 5 do robô (20/12/2026): cota do estúdio esgotada, nada gerado
+        falha("cota diária do estúdio HeyGen esgotada: nada foi gerado; o vigia heygen-cota avisa 🟥 no v3 quando voltar, aí religar o avatar")
     if "ERRO:" in s:
         falha("estúdio: " + s[s.index("ERRO:"):][:200] + "  (sessão caiu? abra o login na tela do Nei)")
     m = re.search(r"create-v4/([0-9a-f]{32})", s)

@@ -20,11 +20,16 @@
 //     aspas de shell é a mesma classe de bug que a receita antiga tentava
 //     evitar.
 //
-// Sai 0 com `RESULT: <titulo>` na última linha; 3 com `ERRO: <motivo>`;
+// Sai 0 com `RESULT: <titulo>` na última linha; 3 com `ERRO: <motivo>`; 5 com `ERRO: COTA_DIARIA` (cota do estúdio esgotada, nada gerado);
 // 4 com `ERRO: nada enviado` quando a página não abriu nem depois das repetições (pode religar).
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright'   // Playwright do próprio r7ex (package.json);
 import { abrirPerfil } from './heygen-perfil.mjs';
+// Cota diária do estúdio (20/12/2026): controle ÚNICO no explicavideos (heygen-cota.mjs), o mesmo dos outros robôs.
+// Sem o módulo (estúdio fora do spark) segue sem a trava.
+let travaAntesDeAbrir = () => {}, ligarDetector = async () => async () => {};
+try { ({ travaAntesDeAbrir, ligarDetector } = await import(`${process.env.HOME}/projetos/explicavideos/engine/heygen-cota.mjs`)); }
+catch (e) { console.log(`COTA módulo indisponível: ${e.message}`); }
 import { criarBusca, anotarDemora, recomecarDepois, PaginaLenta, SEM_ENVIO } from './heygen-busca.mjs';
 
 const arg = (n, d) => {
@@ -68,6 +73,7 @@ const morrer = async (m) => {
 //
 // Sem `DISPLAY` (VPS pelada, CI) cai no headless de antes: melhor tentar e
 // falhar com a mensagem de sempre do que não rodar.
+travaAntesDeAbrir(TITULO);   // cota diária esgotada: nem abre o navegador (código 5)
 const COM_TELA = Boolean(process.env.DISPLAY);
 passo(COM_TELA ? `com janela (DISPLAY=${process.env.DISPLAY})` : 'sem DISPLAY — headless');
 ctx = await abrirPerfil(chromium, PERFIL, {
@@ -239,6 +245,7 @@ try {
   }
   // Enviado de verdade = a página sai do editor OU o card em Projetos não é mais Draft.
   async function confirmarEnvio() {
+    await sairSeCota();
     for (let i = 0; i < 15 && /create-v4|editor/.test(pg.url()); i++) await pg.waitForTimeout(2_000);
     if (!/create-v4|editor/.test(pg.url())) return;
     passo('ainda no editor: conferindo o card em Projetos');
@@ -251,14 +258,16 @@ try {
     const txt = await t.locator('xpath=ancestor::*[.//img or .//video][1]').innerText().catch(() => '');
     if (/\b(Draft|Rascunho)\b/i.test(txt)) await morrer(`card "${TITULO}" ficou Draft: o Generate não enviou`);
   }
+  const sairSeCota = await ligarDetector(pg, { titulo: TITULO, antesDeSair: async () => { await ctx.close().catch(() => {}); } });
   passo('Gerar');
   const gerar = pg.getByRole('button', { name: /^(Gerar|Generate)/i }).first();
   if (!(await gerar.count())) await morrer('botão Gerar não encontrado');
   await gerar.click();
   await pg.waitForTimeout(4_000);
+  await sairSeCota();
   await recusarPlano();
   // o modal pode demorar; e se vier outro aviso (ex.: "voice engine" da voz), ele aparece no erro
-  for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: /^(Enviar|Submit)$/i }).count()); i++) await pg.waitForTimeout(2_000);
+  for (let i = 0; i < 10 && !(await pg.getByRole('button', { name: /^(Enviar|Submit)$/i }).count()); i++) { await sairSeCota(); await pg.waitForTimeout(2_000); }
   // Desde 12/10 ~19:30 o Generate envia direto, sem modal: os 8 vídeos que "morreram" aqui foram gerados.
   const enviar = pg.getByRole('button', { name: /^(Enviar|Submit)$/i }).first();
   if (!(await enviar.count())) {
@@ -271,6 +280,7 @@ try {
   passo('Enviar');
   await enviar.click();
   await pg.waitForTimeout(8_000);
+  await sairSeCota();
   // O Submit às vezes não pega e o card fica Draft (01/10, 11/10, 12/10): conferir que o modal fechou.
   for (let t = 2; t <= 3 && (await enviar.isVisible().catch(() => false)); t++) {
     console.log('MODAL AINDA ABERTO', (await pg.locator('[role=dialog]').allInnerTexts()).join(' | ').slice(0, 600));
@@ -278,6 +288,7 @@ try {
     passo(`Enviar (tentativa ${t})`);
     await enviar.click({ force: true });
     await pg.waitForTimeout(8_000);
+    await sairSeCota();
   }
   await pg.screenshot({ path: '/tmp/heygen-submit-fim.png' }).catch(() => {});
   console.log('DEPOIS', pg.url(), (await pg.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300));
