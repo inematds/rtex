@@ -131,6 +131,11 @@
   .phase .d span{color:var(--mut);font-size:.92rem}
   footer{padding:46px 0;text-align:center;color:var(--mut);font-size:.9rem}
   .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.3em .8em;font-size:.78rem;color:var(--mut);margin:4px}
+  /* mapa "O que gasta IA" (#custos): no celular cada etapa vira um bloco */
+  #custos .tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px} #custos table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #custos th,#custos td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top} #custos tr:last-child td{border-bottom:none}
+  #custos th{font-family:Sora;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amb);background:var(--bg2)} #custos code{overflow-wrap:anywhere}
+  @media(max-width:540px){#custos tr:first-child{display:none} #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)} #custos tr:last-child{border-bottom:none} #custos td{display:block;padding:1px 0;border:0} #custos td:first-child{font-family:Sora;font-weight:700}}
 </style>
 </head>
 <body>
@@ -279,6 +284,33 @@
     <div class="card"><span class="num">2</span><h3>Avatar e tempo</h3><p>A fala vai ao estúdio; o vídeo volta, o Whisper marca as palavras, a fala (o HeyGen fala rápido) é esticada até ~182 palavras/min (no máximo 12%) e entra o silêncio antes da máxima.</p></div>
     <div class="card"><span class="num">3</span><h3>Cena, render e QA</h3><p><code>cena</code> liga cada tela a uma palavra da fala; <code>render</code> filma o palco, põe o avatar embaixo e a trilha; <code>qa</code> mede tudo e monta a folha.</p></div>
   </div>
+</div></section>
+
+<section id="custos"><div class="wrap">
+  <span class="chip">O que gasta IA</span>
+  <h2>Onde entra IA, onde é só programa e onde tem API</h2>
+  <p class="sub">Na configuração padrão, fazer um reel não gera cobrança de IA por chamada: a IA roda nas assinaturas do Claude, do Codex e do HeyGen. O resto são programas na sua máquina e serviços de entrega.</p>
+  <div class="grid g3">
+    <div class="card"><h3>🧠 IA por assinatura</h3><p>Escreve e avalia o roteiro, cria o avatar, desenha a capa, revisa o vídeo, escreve a descrição. Gasta a cota, o limite de uso que já vem no seu plano.</p></div>
+    <div class="card"><h3>⚙️ Programa na sua máquina</h3><p>Confere o roteiro, fotografa páginas, acha o tempo de cada palavra, monta, grava e mede o vídeo. Não gasta cota: usa só o seu computador.</p></div>
+    <div class="card"><h3>🔌 API de serviço</h3><p>Baixa o avatar pronto, envia ao Telegram, publica no YouTube e, se o canal usar, agenda nas redes. Nenhuma delas é de modelo de texto.</p></div>
+  </div>
+  <div class="tw" style="margin-top:26px"><table>
+    <tr><th>Etapa</th><th>Quem faz</th><th>O que gasta</th><th>Onde se troca o modelo</th></tr>
+    <tr><td>Pesquisa e roteiro</td><td>🧠 Claude</td><td class="mut">cota da assinatura</td><td>pelo bot: <code>INEMA_CLAUDE_TOPO</code>; no terminal: o modelo da sessão aberta</td></tr>
+    <tr><td>Conferência do roteiro</td><td>⚙️ Programa</td><td class="mut">nada</td><td>não usa modelo</td></tr>
+    <tr><td>Nota do roteiro</td><td>🧠 Claude; sem cota, Codex</td><td class="mut">cota da assinatura, até 3 rodadas</td><td><code>INEMA_CLAUDE_TOPO</code>; na reserva, <code>INEMA_CODEX_EXECUTOR</code></td></tr>
+    <tr><td>Avatar</td><td>🧠 HeyGen cria, 🔌 API do HeyGen baixa</td><td class="mut">cota da assinatura do HeyGen</td><td>não se aplica</td></tr>
+    <tr><td>Capa do primeiro quadro</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_IMAGEM</code>, que o <code>modelos.sh aplicar</code> copia para o <code>model</code> do Codex</td></tr>
+    <tr><td>Tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>INEMA_TRANSCRICAO_MODELO</code>; opcional, sem placa de vídeo: <code>R7X_WHISPER_CPU</code></td></tr>
+    <tr><td>Fotos das páginas, ritmo, cena, render e medição</td><td>⚙️ Programa</td><td class="mut">tempo de máquina</td><td>não usa modelo</td></tr>
+    <tr><td>Revisão do vídeo</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_EXECUTOR</code></td></tr>
+    <tr><td>Envio ao bot e avisos</td><td>🔌 API do Telegram</td><td class="mut">não gasta cota de IA</td><td>não usa modelo</td></tr>
+    <tr><td>Descrição e tags</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>metadados</code>, no <code>ia.yaml</code> do yt-pubx</td></tr>
+    <tr><td>Publicação no YouTube</td><td>🔌 API do YouTube</td><td class="mut">não gasta cota de IA; o YouTube limita os envios por dia</td><td>não usa modelo</td></tr>
+    <tr><td>Outras redes (opcional, depende do canal)</td><td>🧠 Claude no canal padrão, ⚙️ programa nos outros; 🔌 Metricool agenda</td><td class="mut">cota da assinatura no canal padrão; nos outros, nenhuma cota de IA</td><td>canal padrão: <code>INEMA_CLAUDE_EXECUTOR</code>; nos outros, não usa modelo</td></tr>
+  </table></div>
+  <p class="mut" style="margin-top:16px">Os nomes <code>INEMA_</code> ficam no arquivo central <code>~/.config/inema/modelos.env</code>, e o <code>producao/ia.yaml</code> do rtex diz qual nível a nota e a revisão usam. <code>metadados</code> é uma etapa do <code>~/.config/yt-pubx/ia.yaml</code>, do publicador do YouTube: ali o modelo está escrito direto, e mudar o arquivo central não muda essa etapa. A nota e a revisão também aceitam API paga por uso (Anthropic, OpenAI ou OpenRouter), opcional e desligada no <code>producao/ia.yaml</code>. Na instalação em servidor sem placa de vídeo, a transcrição usa a API da Groq e o avatar pode sair pela API do HeyGen: serviços fora dessas assinaturas, que podem cobrar por uso.</p>
 </div></section>
 
 <section id="pre"><div class="wrap">
