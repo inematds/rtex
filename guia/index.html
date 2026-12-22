@@ -302,15 +302,15 @@
     <tr><td>Nota do roteiro</td><td>🧠 Claude; sem cota, Codex</td><td class="mut">cota da assinatura, até 3 rodadas</td><td><code>INEMA_CLAUDE_TOPO</code>; na reserva, <code>INEMA_CODEX_EXECUTOR</code></td></tr>
     <tr><td>Avatar</td><td>🧠 HeyGen cria, 🔌 API do HeyGen baixa</td><td class="mut">cota da assinatura do HeyGen</td><td>não se aplica</td></tr>
     <tr><td>Capa do primeiro quadro</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_IMAGEM</code>, que o <code>modelos.sh aplicar</code> copia para o <code>model</code> do Codex</td></tr>
-    <tr><td>Tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>INEMA_TRANSCRICAO_MODELO</code>; opcional, sem placa de vídeo: <code>R7X_WHISPER_CPU</code></td></tr>
+    <tr><td>Tempo das palavras</td><td>⚙️ Whisper local</td><td class="mut">placa de vídeo ou processador</td><td><code>INEMA_TRANSCRICAO_MOTOR</code> e <code>INEMA_TRANSCRICAO_MODELO</code>; opcional, sem placa de vídeo: <code>R7X_WHISPER_CPU</code></td></tr>
     <tr><td>Fotos das páginas, ritmo, cena, render e medição</td><td>⚙️ Programa</td><td class="mut">tempo de máquina</td><td>não usa modelo</td></tr>
     <tr><td>Revisão do vídeo</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_EXECUTOR</code></td></tr>
     <tr><td>Envio ao bot e avisos</td><td>🔌 API do Telegram</td><td class="mut">não gasta cota de IA</td><td>não usa modelo</td></tr>
-    <tr><td>Descrição e tags</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>metadados</code>, no <code>ia.yaml</code> do yt-pubx</td></tr>
+    <tr><td>Descrição e tags</td><td>🧠 Codex</td><td class="mut">cota da assinatura</td><td><code>INEMA_CODEX_EXECUTOR</code></td></tr>
     <tr><td>Publicação no YouTube</td><td>🔌 API do YouTube</td><td class="mut">não gasta cota de IA; o YouTube limita os envios por dia</td><td>não usa modelo</td></tr>
     <tr><td>Outras redes (opcional, depende do canal)</td><td>🧠 Claude no canal padrão, ⚙️ programa nos outros; 🔌 Metricool agenda</td><td class="mut">cota da assinatura no canal padrão; nos outros, nenhuma cota de IA</td><td>canal padrão: <code>INEMA_CLAUDE_EXECUTOR</code>; nos outros, não usa modelo</td></tr>
   </table></div>
-  <p class="mut" style="margin-top:16px">Os nomes <code>INEMA_</code> ficam no arquivo central <code>~/.config/inema/modelos.env</code>, e o <code>producao/ia.yaml</code> do rtex diz qual nível a nota e a revisão usam. <code>metadados</code> é uma etapa do <code>~/.config/yt-pubx/ia.yaml</code>, do publicador do YouTube: ali o modelo está escrito direto, e mudar o arquivo central não muda essa etapa. A nota e a revisão também aceitam API paga por uso (Anthropic, OpenAI ou OpenRouter), opcional e desligada no <code>producao/ia.yaml</code>. Na instalação em servidor sem placa de vídeo, a transcrição usa a API da Groq e o avatar pode sair pela API do HeyGen: serviços fora dessas assinaturas, que podem cobrar por uso.</p>
+  <p class="mut" style="margin-top:16px">Os nomes <code>INEMA_</code> ficam no arquivo central <code>~/.config/inema/modelos.env</code>, e o <code>producao/ia.yaml</code> do rtex diz qual nível a nota e a revisão usam. A nota e a revisão também aceitam API paga por uso (Anthropic, OpenAI ou OpenRouter), opcional e desligada no <code>producao/ia.yaml</code>. Na versão Docker, para servidor sem placa de vídeo, a transcrição já vem configurada para a API da Groq e o avatar pode sair pela API do HeyGen: serviços fora dessas assinaturas, que podem cobrar por uso.</p>
 </div></section>
 
 <section id="pre"><div class="wrap">
